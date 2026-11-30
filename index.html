@@ -134,20 +134,23 @@ function _cleanTxt(t){return(typeof t==='string'?t.replace(/<[^>]*>/g,'').replac
 function speak(t,r){
   const c=_cleanTxt(t);if(!c)return;
   // 关键修复：本机无英语语音时，直接用在线TTS（有道/百度），避免中文语音读英文导致"屏蔽"
-  if('speechSynthesis'in window && _hasEnVoice()){
-    try{
-      speechSynthesis.cancel();
-      const u=new SpeechSynthesisUtterance(c);
-      const v=_pickVoice();if(v)u.voice=v;
-      u.lang='en-US';u.rate=r||0.85;u.volume=1;
-      u.onerror=()=>{spkA(c)};
-      speechSynthesis.speak(u);
-      return;
-    }catch(e){}
+  if('speechSynthesis'in window){
+    _loadVoices(); // iOS 首次点击时 voices 才加载完，必须每次刷新
+    if(_hasEnVoice()){
+      try{
+        speechSynthesis.cancel();
+        const u=new SpeechSynthesisUtterance(c);
+        const v=_pickVoice();if(v)u.voice=v;
+        u.lang='en-US';u.rate=r||0.85;u.volume=1;
+        u.onerror=()=>{spkA(c)};
+        speechSynthesis.speak(u);
+        return;
+      }catch(e){}
+    }
   }
   spkA(c);
 }
-function spkA(t){const srcs=['https://dict.youdao.com/dictvoice?audio='+encodeURIComponent(t)+'&type=2','https://fanyi.baidu.com/gettts?lan=en&text='+encodeURIComponent(t)+'&spd=3&source=web'];let i=0;const tp=()=>{if(i>=srcs.length)return;const a=new Audio();a.volume=1;a.src=srcs[i++];a.onerror=()=>tp();a.play().catch(()=>tp())};tp()}
+function spkA(t){const ws=(t||'').split(/\s+/).filter(w=>/[a-zA-Z]/.test(w));if(ws.length>1){let i=0;const nx=()=>{if(i>=ws.length)return;const a=new Audio();a.volume=1;a.src='https://dict.youdao.com/dictvoice?audio='+encodeURIComponent(ws[i++])+'&type=2';a.onended=nx;a.onerror=nx;a.play().catch(nx)};nx();return}const srcs=['https://dict.youdao.com/dictvoice?audio='+encodeURIComponent(t)+'&type=2','https://fanyi.baidu.com/gettts?lan=en&text='+encodeURIComponent(t)+'&spd=3&source=web'];let i=0;const tp=()=>{if(i>=srcs.length)return;const a=new Audio();a.volume=1;a.src=srcs[i++];a.onerror=()=>tp();a.play().catch(()=>tp())};tp()}
 function sw(w){speak(w,0.7)}
 function spkB(){const e=document.getElementById('b-spk');if(e){e.style.background='var(--accent)';e.style.color='#fff';setTimeout(()=>{e.style.background='';e.style.color=''},1800)}const q=document.getElementById('qt')?.textContent||'';if(q)speak(q)}
 
