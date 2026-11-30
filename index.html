@@ -79,8 +79,7 @@ body{font-family:-apple-system,'Segoe UI',system-ui,sans-serif;background:var(--
   <button class="btn bs w" onclick="startLesson()">📖 互动语法课</button>
   <div class="br w"><button class="bsm" onclick="startReading()" style="flex:1;color:var(--gold)">📰 阅读</button><button class="bsm" onclick="startWrite()" style="flex:1;color:var(--xp)">✍️ 写作填空</button><button class="bsm" onclick="openWxT()" style="flex:1;color:#fbbf24">📝 模板</button></div>
   <div class="br w"><button class="bsm" onclick="openShop()" style="flex:1;color:var(--gold)">🛒 商店</button><button class="bsm" onclick="openAch()" style="flex:1;color:#22d3ee">🏅 成就</button><button class="bsm" onclick="openCal()" style="flex:1;color:#fbbf24">📅 打卡</button></div>
-  <div style="color:var(--muted);font-size:clamp(.5rem,2vw,.6rem);margin-top:1px" class="w">🎯 自选专题</div>
-  <div class="ts w" id="ts"></div>
+  <div class="w" style="margin-top:2px"><button id="ts-toggle" onclick="toggleTS()" style="width:100%;background:var(--card);border:2px solid #2d2d4a;color:var(--muted);padding:clamp(6px,2vw,9px);border-radius:8px;font-size:clamp(.6rem,2.4vw,.72rem);font-weight:600;cursor:pointer">🎯 自选练习 ▾</button><div class="ts" id="ts" style="display:none;margin-top:6px;padding:0"></div></div>
   <button onclick="resetGame()" class="w" style="background:transparent;color:var(--muted);border:1px solid #2d2d4a;padding:3px 10px;border-radius:5px;font-size:clamp(.5rem,2vw,.6rem);cursor:pointer">🔄 重置</button>
 </div>
 
@@ -239,8 +238,10 @@ function rH(){
   document.getElementById('gi').innerHTML=[{t:'🧠 复习 '+rc+' 道题',d:rc===0,a:'startBattle()'},{t:'📖 语法课'+(nl?': '+nl.title:''),d:!nl,a:'startLesson()'},{t:'⚔️ 战斗(今日'+S.dd+'/3局)',d:S.dd>=3,a:'startBattle()'}].map((x,i)=>'<div class="gi" onclick="'+x.a+'"><span class="ch'+(x.d?' done':'')+'">'+(x.d?'✓':'')+'</span>'+x.t+'</div>').join('');
   document.getElementById('gr').textContent=S.dd>=3&&!S._cd?'全完成！+50💰':S.dd>=3?'✅':'全完成 +50💰';
   document.getElementById('bb').textContent=rc>0?'⚡ 快速战斗 (🧠'+rc+'待复习)':'⚡ 快速战斗 (5题)';
+  document.getElementById('ts').style.display='none';document.getElementById('ts-toggle').textContent='🎯 自选练习 ▾';
   document.getElementById('ts').innerHTML=[{id:'sp',e:'🗣️',t:'口语'},{id:'v',e:'📖',t:'词汇('+VOCAB.length+')'},{id:'rd',e:'📰',t:'阅读'},{id:'czp',e:'🧩',t:'完形'},{id:'sc',e:'📝',t:'短文完成'},{id:'tr2',e:'🌐',t:'英译汉'},{id:'sen',e:'📐',t:'句型'},{id:'cl',e:'🔗',t:'从句'},{id:'ex',e:'📄',t:'真题'},{id:'ls',e:'🎧',t:'听力'}].map(t=>'<div class="tc'+(t.id==='ex'?' ex':'')+'" onclick="startBattle(\''+t.id+'\')"><span class="em">'+t.e+'</span>'+t.t+'</div>').join('');
 }
+function toggleTS(){const c=document.getElementById('ts'),b=document.getElementById('ts-toggle');const open=c.style.display!=='none';c.style.display=open?'none':'';b.textContent='🎯 自选练习 '+(open?'▾':'▴')}
 
 // ==================== TUTORIAL ====================
 const TUT=[{e:'👋',t:'欢迎勇士！',p:'起点：<b>零基础</b>。目标：<b>60分及格</b>。<br>只学考试考的。',b:'开始→'},{e:'📐',t:'5种句型',p:'<div class="sent"><span class="s">Birds</span> <span class="v">fly</span>.</div><div class="sent"><span class="s">She</span> <span class="v">eats</span> <span class="o">rice</span>.</div><br><button onclick="speak(\'Birds fly. She eats rice.\')" class="spk">🔊</button>',b:'简单→'},{e:'⚔️',t:'快速战斗',p:'每局<b>5题·2分钟</b>。<br>❤️3条命 · 🔥连击翻倍 · ⚡暴击惊喜',b:'开始！→'}];
