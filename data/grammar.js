@@ -3,12 +3,12 @@
 const LESSONS=[
 // ---------- Lv1 · 句子骨架 ----------
 {id:'l1',lv:1,title:'SV与SVO',icon:'📐',steps:[
-{type:'show',t:'英文只有5种骨架',p:'蓝色=主语 红色=动词 绿色=宾语',html:'<div class="sent"><span class="s">Birds</span> <span class="v">fly</span>.</div><div class="sent"><span class="s">She</span> <span class="v">eats</span> <span class="o">rice</span>.</div>',extra:'<br><button onclick="speak(\'Birds fly. She eats rice.\')" class="spk">🔊 听发音</button>'},
+{type:'show',t:'英文只有5种骨架',p:'蓝色=主语 红色=动词 绿色=宾语',html:'<div class="sent"><span class="s">Birds</span> <span class="v">fly</span>.</div><div class="sent"><span class="s">She</span> <span class="v">eats</span> <span class="o">rice</span>.</div>'},
 {type:'tap',t:'找主语：谁是"做动作的人"？',p:'点一下主语：',html:'<div class="sent"><span class="tap s" data-ans="1" onclick="lTap(this)">She</span> <span class="tap v" data-ans="0" onclick="lTap(this)">eats</span> <span class="tap o" data-ans="0" onclick="lTap(this)">rice</span>.</div>',hint:'She是动作发出者→主语'},
 {type:'quiz',t:'判断句型',q:{q:'Birds fly.',o:['SV','SVO','SVC','SVOO'],a:0,h:'动词后没宾语→SV'}},
 {type:'practice',t:'快速判断(3题)',qs:[{q:'She eats rice.',o:['SV','SVO'],a:1},{q:'He laughed.',o:['SV','SVO'],a:0},{q:'I love you.',o:['SV','SVO'],a:1}]}]},
 {id:'l2',lv:1,title:'SVC系动词',icon:'📐',steps:[
-{type:'show',t:'系动词=等号',p:'系动词:be,look,sound,smell,taste,feel,become,get,seem',html:'<div class="sent"><span class="s">She</span> <span class="v">is</span> <span class="c">tall</span>.</div>',extra:'<br><button onclick="speak(\'She is tall\')" class="spk">🔊</button>'},
+{type:'show',t:'系动词=等号',p:'系动词:be,look,sound,smell,taste,feel,become,get,seem',html:'<div class="sent"><span class="s">She</span> <span class="v">is</span> <span class="c">tall</span>.</div>'},
 {type:'quiz',t:'SVC vs SVO',q:{q:'He is a doctor.',o:['SVC(doctor=身份)','SVO'],a:0,h:'doctor就是he→SVC。不是"他做了一个医生"'}},
 {type:'practice',t:'快速判断(3题)',qs:[{q:'The food tastes good.',o:['SVC','SVO'],a:0},{q:'She looks tired.',o:['SVC','SVO'],a:0},{q:'He opened the door.',o:['SVC','SVO'],a:1}]}]},
 {id:'l3',lv:1,title:'SVOO双宾 & SVOC宾补',icon:'📦',steps:[
@@ -18,7 +18,7 @@ const LESSONS=[
 {type:'practice',t:'快速判断(3题)',qs:[{q:'He sent me a letter.',o:['SVOO','SVOC'],a:0},{q:'I find it difficult.',o:['SVOO','SVOC'],a:1},{q:'She gave me a pen.',o:['SVOO','SVOC'],a:0}]}]},
 // ---------- Lv2 · 词性 ----------
 {id:'l4',lv:2,title:'词性识别(填空利器)',icon:'🏷️',steps:[
-{type:'show',t:'冠词后接名词',p:'a/an/the 后面一定是名词。这是完形填空最常用的技巧。',html:'<div class="sent">a <span class="o">book</span> · the <span class="o">problem</span> · an <span class="o">idea</span></div>',extra:'<br><button onclick="speak(\'a book, the problem, an idea\')" class="spk">🔊</button>'},
+{type:'show',t:'冠词后接名词',p:'a/an/the 后面一定是名词。这是完形填空最常用的技巧。',html:'<div class="sent">a <span class="o">book</span> · the <span class="o">problem</span> · an <span class="o">idea</span></div>'},
 {type:'show',t:'形容词修饰名词,副词修饰动词',p:'形容词放在名词前(red apple)；副词修饰动词(run fast)。',html:'<div class="sent">a <span class="c">red</span> apple · run <span class="c">fast</span></div>'},
 {type:'quiz',t:'选词填空',q:{q:'The ___ is beautiful.',o:['flowers','beautifully','beauty','flower'],a:3,h:'the+名词(单数)→flower'}},
 {type:'practice',t:'快练(3题)',qs:[{q:'He runs ___.',o:['quick','quickly'],a:1},{q:'a ___ car',o:['fastly','fast'],a:1},{q:'pay attention ___',o:['to','for'],a:0}]}]},
@@ -30,7 +30,7 @@ const LESSONS=[
 {type:'practice',t:'快练(3题)',qs:[{q:'They ___ TV now.',o:['watch','are watching'],a:1},{q:'I ___ him tomorrow.',o:['see','will see'],a:1},{q:'We ___ there last week.',o:['go','went'],a:1}]}]},
 // ---------- Lv4 · 被动语态 ----------
 {id:'l6',lv:4,title:'被动语态 be+done',icon:'🔄',steps:[
-{type:'show',t:'动作的承受者做主语',p:'主动:They built the bridge. → 被动:The bridge was built.',html:'<div class="sent">The bridge <span class="v">was built</span>.</div>',extra:'<br><button onclick="speak(\'The bridge was built\')" class="spk">🔊</button>'},
+{type:'show',t:'动作的承受者做主语',p:'主动:They built the bridge. → 被动:The bridge was built.',html:'<div class="sent">The bridge <span class="v">was built</span>.</div>'},
 {type:'quiz',t:'选被动形式',q:{q:'The book ___ by him.',o:['writes','wrote','was written','written'],a:2,h:'书被写→be+done=was written'}},
 {type:'practice',t:'快练(3题)',qs:[{q:'English ___ worldwide.',o:['speaks','is spoken'],a:1},{q:'The work ___ finished yesterday.',o:['is','was'],a:1},{q:'The cake ___ by mom.',o:['made','was made'],a:1}]}]},
 // ---------- Lv5 · 定语从句 ----------
