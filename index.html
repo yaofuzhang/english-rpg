@@ -211,7 +211,7 @@ Object.assign(B, EXTRA_BANKS);
 
 // ==================== STATE ====================
 const D={xp:0,lv:1,st:0,lpd:'',bc:0,tq:0,tc:0,coins:0,tcc:0,pf:0,bk:0,ua:[],td:false,inv:{},dd:0,ddt:'',wd:0,rdn:0,_cd:false,rq:{},lsnD:[],ck:[]};
-function ls(){try{return JSON.parse(localStorage.getItem('erpg9'))||JSON.parse(JSON.stringify(D))}catch(e){return JSON.parse(JSON.stringify(D))}}
+function ls(){try{const d=JSON.parse(localStorage.getItem('erpg9'))||JSON.parse(JSON.stringify(D));let dirty=false;for(const k of ['coins','tcc','xp','tq','tc','bc','st','lv','pf','bk','wd','rdn','dd']){if(typeof d[k]==='number'&&!Number.isInteger(d[k])){d[k]=Math.floor(d[k]);dirty=true}}if(dirty){try{localStorage.setItem('erpg9',JSON.stringify(d))}catch(e){}}return d}catch(e){return JSON.parse(JSON.stringify(D))}}
 function ss(s){localStorage.setItem('erpg9',JSON.stringify(s))}
 let S=ls(),bt=null,ft=null,bs={xb:1,cb:1,sh:0,ss:0,cs:0};
 function gl(x){for(let i=LVLS.length-1;i>=0;i--)if(x>=LVLS[i].xp)return LVLS[i];return LVLS[0]}
