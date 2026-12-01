@@ -75,6 +75,7 @@ body{font-family:-apple-system,'Segoe UI',system-ui,sans-serif;background:var(--
   <div class="card char-card w"><div class="av" id="ha">📖</div><div class="ci"><div class="cn" id="hn">英语难民</div><div class="cl" id="hl">Lv.1</div><div class="xb"><div class="xf" id="hx" style="width:0%"></div></div><div style="font-size:clamp(.53rem,2vw,.62rem);color:var(--muted)" id="hxt">0/100 XP</div></div></div>
   <div class="stats w"><div class="st card"><div class="v" style="color:var(--combo)" id="ss">0</div><div class="l">🔥签到</div></div><div class="st card"><div class="v" style="color:var(--gold)" id="sc">0</div><div class="l">🪙金币</div></div><div class="st card"><div class="v" style="color:#22d3ee" id="sb">0</div><div class="l">💎连击</div></div><div class="st card"><div class="v" style="color:#a855f7" id="sr">0</div><div class="l">🧠复习</div></div></div>
   <div class="card guide w" id="gc"><h3>📅 今日修炼指南</h3><div id="gi"></div><div style="font-size:clamp(.54rem,2vw,.64rem);color:var(--muted);margin-top:3px;text-align:right" id="gr"></div></div>
+  <button class="btn bg w" onclick="startDaily()" id="dwbtn">📖 今日单词</button>
   <button class="btn bp w" onclick="startBattle()" id="bb">⚡ 快速战斗 (5题)</button>
   <button class="btn bs w" onclick="startLesson()">📖 互动语法课</button>
   <div class="br w"><button class="bsm" onclick="startReading()" style="flex:1;color:var(--gold)">📰 阅读</button><button class="bsm" onclick="startWrite()" style="flex:1;color:var(--xp)">✍️ 写作填空</button><button class="bsm" onclick="openWxT()" style="flex:1;color:#fbbf24">📝 模板</button></div>
@@ -98,6 +99,9 @@ body{font-family:-apple-system,'Segoe UI',system-ui,sans-serif;background:var(--
 
 <!-- BATTLE -->
 <div id="battle-screen" class="screen"><div class="bt w"><button onclick="confirmQuit()" style="background:transparent;color:var(--muted);border:1px solid #2d2d4a;padding:2px 7px;border-radius:4px;font-size:clamp(.54rem,2vw,.62rem);cursor:pointer">←</button><div class="hearts" id="hearts"></div><button onclick="spkB()" class="spk" id="b-spk">🔊</button><div class="cmb" id="cb"></div></div><div style="color:var(--muted);font-size:clamp(.58rem,2.2vw,.68rem);width:100%" id="qc"></div><div class="qb w"><div class="qt" id="qt"></div></div><div class="fb w" id="fb"></div><div class="opts w" id="op"></div><div style="font-size:clamp(.48rem,1.8vw,.58rem);color:var(--muted);text-align:center" id="rh"></div></div>
+
+<!-- DAILY WORDS -->
+<div id="daily-screen" class="screen" style="align-items:stretch;gap:clamp(5px,1.5vh,9px)"><div class="bt w"><button onclick="goHome()" style="background:transparent;color:var(--muted);border:1px solid #2d2d4a;padding:2px 8px;border-radius:4px;font-size:clamp(.56rem,2.2vw,.66rem);cursor:pointer">←</button><span style="color:var(--gold);font-weight:700;font-size:clamp(.7rem,2.8vw,.84rem)">📖 今日单词</span><span id="dg" onclick="cycleGoal()" style="color:var(--accent);font-size:clamp(.6rem,2.4vw,.7rem);cursor:pointer;text-decoration:underline">🎯 每日40词</span><span style="margin-left:auto;color:var(--muted);font-size:clamp(.6rem,2.4vw,.7rem)" id="dp"></span></div><div class="qb w" id="d-card"></div><div class="opts w" id="d-opts" style="display:none"></div><div class="fb w" id="d-fb"></div><div class="br w" id="d-nav"><button class="bsm" id="d-prev" onclick="prevLearn()" style="flex:1">← 上一个</button><button class="btn bp" id="d-next" onclick="nextLearn()" style="flex:1">记住了 →</button></div></div>
 
 <!-- BOSS -->
 <div id="boss-screen" class="screen"><div style="text-align:center" class="w"><div style="font-size:clamp(1.6rem,9vw,2.8rem)" id="bi"></div><div class="boss-name" id="bn"></div><div style="color:var(--muted);font-size:clamp(.58rem,2.5vw,.7rem);margin:2px 0">Boss战！</div><div class="boss-hp-bar"><div class="boss-hp-fill" id="bhf" style="width:100%"></div></div><div style="font-size:clamp(1rem,4.5vw,1.5rem);font-weight:900;color:var(--combo)" id="btimer"></div></div><div class="qb w"><div class="qt" id="bq"></div></div><div class="fb w" id="bfb"></div><div class="opts w" id="bo"></div></div>
@@ -210,8 +214,8 @@ const WXT=[
 Object.assign(B, EXTRA_BANKS);
 
 // ==================== STATE ====================
-const D={xp:0,lv:1,st:0,lpd:'',bc:0,tq:0,tc:0,coins:0,tcc:0,pf:0,bk:0,ua:[],td:false,inv:{},dd:0,ddt:'',wd:0,rdn:0,_cd:false,rq:{},lsnD:[],ck:[]};
-function ls(){try{const d=JSON.parse(localStorage.getItem('erpg9'))||JSON.parse(JSON.stringify(D));let dirty=false;for(const k of ['coins','tcc','xp','tq','tc','bc','st','lv','pf','bk','wd','rdn','dd']){if(typeof d[k]==='number'&&!Number.isInteger(d[k])){d[k]=Math.floor(d[k]);dirty=true}}if(dirty){try{localStorage.setItem('erpg9',JSON.stringify(d))}catch(e){}}return d}catch(e){return JSON.parse(JSON.stringify(D))}}
+const D={xp:0,lv:1,st:0,lpd:'',bc:0,tq:0,tc:0,coins:0,tcc:0,pf:0,bk:0,ua:[],td:false,inv:{},dd:0,ddt:'',wd:0,rdn:0,_cd:false,rq:{},lsnD:[],ck:[],vGoal:40,vPos:0,vDate:'',vNew:[],vLearned:[]};
+function ls(){try{const d=JSON.parse(localStorage.getItem('erpg9'))||JSON.parse(JSON.stringify(D));let dirty=false;for(const k of ['coins','tcc','xp','tq','tc','bc','st','lv','pf','bk','wd','rdn','dd','vGoal','vPos']){if(typeof d[k]==='number'&&!Number.isInteger(d[k])){d[k]=Math.floor(d[k]);dirty=true}}if(dirty){try{localStorage.setItem('erpg9',JSON.stringify(d))}catch(e){}}return d}catch(e){return JSON.parse(JSON.stringify(D))}}
 function ss(s){localStorage.setItem('erpg9',JSON.stringify(s))}
 let S=ls(),bt=null,ft=null,bs={xb:1,cb:1,sh:0,ss:0,cs:0};
 function gl(x){for(let i=LVLS.length-1;i>=0;i--)if(x>=LVLS[i].xp)return LVLS[i];return LVLS[0]}
@@ -220,13 +224,72 @@ function sh(a){const b=[...a];for(let i=b.length-1;i>0;i--){const j=Math.floor(M
 function rnd(m,M){return Math.floor(Math.random()*(M-m+1))+m}
 function ssr(id){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));document.getElementById(id).classList.add('active');_snap()}
 function _snap(){try{const id=document.querySelector('.screen.active')?.id;if(!id)return;let d={scr:id};if(id==='lsn-screen'&&lc)d={scr:id,lsnId:lc.id,lss,lp};else if(id==='read-screen'&&rd)d={scr:id,rdTitle:rd.title,ri,rs,rcr};else if(id==='write-screen')d={scr:id,wi,wc};else if(id==='battle-screen'&&bt)d={scr:id,ft,bt};localStorage.setItem('erpg9_sess',JSON.stringify(d))}catch(e){}}
-function _restore(){try{const d=JSON.parse(localStorage.getItem('erpg9_sess')||'null');if(!d||!d.scr||d.scr==='home-screen'||d.scr==='tut-screen')return false;if(d.scr==='lsn-screen'&&d.lsnId){const L=LESSONS.find(x=>x.id===d.lsnId);if(L){lc=L;lss=d.lss||0;lp=d.lp||0;ltd=false;rLsn();ssr('lsn-screen');return true}}else if(d.scr==='read-screen'&&d.rdTitle){const R=READINGS.find(x=>x.title===d.rdTitle);if(R){rd=R;ri=d.ri||0;rcr=d.rcr||0;rs=d.rs||480;ssr('read-screen');document.getElementById('rp').textContent=R.text;_rdTick();sRQ();return true}}else if(d.scr==='write-screen'){wi=d.wi||0;wc=d.wc||0;ssr('write-screen');showW();return true}else if(d.scr==='battle-screen'&&d.bt){bt=d.bt;ft=d.ft||null;ssr('battle-screen');rBH();rBCB();rBQC();sBQ();return true}}catch(e){}return false}
+function _restore(){try{const d=JSON.parse(localStorage.getItem('erpg9_sess')||'null');if(!d||!d.scr||d.scr==='home-screen'||d.scr==='tut-screen')return false;if(d.scr==='lsn-screen'&&d.lsnId){const L=LESSONS.find(x=>x.id===d.lsnId);if(L){lc=L;lss=d.lss||0;lp=d.lp||0;ltd=false;rLsn();ssr('lsn-screen');return true}}else if(d.scr==='read-screen'&&d.rdTitle){const R=READINGS.find(x=>x.title===d.rdTitle);if(R){rd=R;ri=d.ri||0;rcr=d.rcr||0;rs=d.rs||480;ssr('read-screen');document.getElementById('rp').textContent=R.text;_rdTick();sRQ();return true}}else if(d.scr==='write-screen'){wi=d.wi||0;wc=d.wc||0;ssr('write-screen');showW();return true}else if(d.scr==='battle-screen'&&d.bt){bt=d.bt;ft=d.ft||null;ssr('battle-screen');rBH();rBCB();rBQC();sBQ();return true}else if(d.scr==='daily-screen'){startDaily();return true}}catch(e){}return false}
 function goHome(){ft=null;ssr('home-screen');rH()}
 
 // ==================== SPACED REPETITION ====================
 function gRQ(){const n=Date.now(),d=[];for(const[k,v]of Object.entries(S.rq||{})){if(v.nr<=n)d.push({k,data:v})}return d}
 function uR(b,i,ok){const k=b+':'+i,n=Date.now(),e=S.rq[k]||{bank:b,idx:i,rv:0,iv:1,nr:n,ef:2.5};if(ok){e.rv++;if(e.rv===1)e.iv=1;else if(e.rv===2)e.iv=3;else e.iv=Math.round(e.iv*e.ef)}else{e.rv=0;e.iv=1;e.ef=Math.max(1.3,e.ef-.2)}e.nr=n+e.iv*86400000;S.rq[k]=e}
 function gRC(){return gRQ().length}
+
+// ==================== DAILY WORDS (今日单词·记忆闭环) ====================
+// 科学记忆法：学习卡先认识(词+音标+发音+释义+例句) → 看词选义(主动回忆) → 答错滚动强化 → 间隔重复隔日复习(艾宾浩斯)
+let dw=null;
+function ensureDailyBook(){const td=new Date().toDateString();if(S.vDate!==td){S.vDate=td;S.vNew=[];S.vLearned=[];S.vPos=S.vPos||0;S.vGoal=S.vGoal||40;while(S.vNew.length<S.vGoal&&S.vPos<VOCAB.length){S.vNew.push(S.vPos++)}ss(S)}}
+function dailyRemain(){ensureDailyBook();const l=new Set(S.vLearned||[]);const rev=gRQ().filter(r=>r.data.bank==='v').map(r=>r.data.idx);const nw=(S.vNew||[]).filter(i=>!l.has(i));return new Set([...rev,...nw]).size}
+function startDaily(){
+  ensureDailyBook();
+  const l=new Set(S.vLearned||[]);
+  const rev=gRQ().filter(r=>r.data.bank==='v').map(r=>r.data.idx);
+  const nw=(S.vNew||[]).filter(i=>!l.has(i));
+  const q=[...new Set([...rev,...nw])];
+  if(!q.length){toast('🎉 今日单词全部掌握！明天见');goHome();return}
+  dw={q,pos:0,cor:0,mode:nw.length>0?'learn':'test',learnPos:0,learnList:nw};
+  ssr('daily-screen');
+  document.getElementById('dg').textContent='🎯 每日 '+S.vGoal+' 词';
+  if(dw.mode==='learn')showLearnCard();else showDailyQ();
+}
+function showLearnCard(){
+  if(dw.learnPos>=dw.learnList.length){dw.mode='test';dw.pos=0;showDailyQ();return}
+  const idx=dw.learnList[dw.learnPos];const w=VOCAB[idx];
+  const ph=(typeof PHONETICS!=='undefined'&&PHONETICS[w[0]])||'';
+  document.getElementById('dp').textContent='📖 认识 '+(dw.learnPos+1)+'/'+dw.learnList.length;
+  document.getElementById('d-card').innerHTML='<div style="font-size:clamp(1.7rem,8vw,2.5rem);font-weight:900;color:var(--gold);line-height:1.3">'+w[0]+(ph?'<span class="phon" style="font-size:.5em">'+ph+'</span>':'')+'<button class="spk" onclick="sw(\''+w[0]+'\')" style="margin-left:10px;vertical-align:middle">🔊</button></div><div style="font-size:clamp(1rem,4.5vw,1.25rem);font-weight:700;margin-top:8px;color:var(--text)">'+w[1]+'</div>'+(w[2]?'<div style="color:var(--muted);font-size:clamp(.78rem,3.2vw,.9rem);margin-top:8px;line-height:1.7">'+w[2]+'<br><span style="color:var(--gold)">'+w[3]+'</span></div>':'')+(w[4]?'<div style="color:var(--accent);font-size:clamp(.72rem,3vw,.82rem);margin-top:8px">💡 '+w[4]+'</div>':'');
+  document.getElementById('d-opts').style.display='none';
+  document.getElementById('d-nav').style.display='flex';
+  document.getElementById('d-fb').textContent='';
+  document.getElementById('d-prev').style.display=dw.learnPos===0?'none':'inline-flex';
+  document.getElementById('d-next').onclick=nextLearn;document.getElementById('d-next').textContent='记住了 →';
+}
+function nextLearn(){dw.learnPos++;showLearnCard()}
+function prevLearn(){if(dw.learnPos>0){dw.learnPos--;showLearnCard()}}
+function showDailyQ(){
+  if(dw.pos>=dw.q.length){dailyDone();return}
+  const idx=dw.q[dw.pos];const w=VOCAB[idx];const quiz=vQ(w);dw._q=quiz;dw._idx=idx;
+  document.getElementById('dp').textContent='🧠 测试 '+(dw.pos+1)+'/'+dw.q.length;
+  document.getElementById('d-card').innerHTML='<div style="font-size:clamp(1.7rem,8vw,2.5rem);font-weight:900;color:var(--gold);line-height:1.3">'+quiz.q+(quiz.ph?'<span class="phon" style="font-size:.5em">'+quiz.ph+'</span>':'')+'<button class="spk" onclick="sw(\''+quiz.q+'\')" style="margin-left:10px;vertical-align:middle">🔊</button></div><div style="color:var(--muted);font-size:.72em;margin-top:4px">选正确的释义</div>';
+  const o=document.getElementById('d-opts');o.style.display='grid';o.innerHTML='';
+  quiz.o.forEach((t,i)=>{const b=document.createElement('button');b.className='opt';b.textContent=t;b.onclick=()=>dailyAns(i===quiz.a,idx,quiz);o.appendChild(b)});
+  document.getElementById('d-nav').style.display='none';
+  document.getElementById('d-fb').textContent='';
+}
+function dailyAns(ok,idx,quiz){
+  const o=document.getElementById('d-opts');[...o.children].forEach(b=>b.disabled=true);
+  const fb=document.getElementById('d-fb');
+  if(ok){dw.cor++;uR('v',idx,true);if(!(S.vLearned||[]).includes(idx))S.vLearned=[...(S.vLearned||[]),idx];ss(S);sfxOK();flash('green');fb.innerHTML='✅ <b>'+quiz.q+'</b> = '+quiz.o[quiz.a]+(quiz.ex?'<br><small style="color:var(--muted)">'+quiz.ex+'</small>':'');fb.className='fb good';setTimeout(()=>{dw.pos++;showDailyQ()},1100)}
+  else{uR('v',idx,false);ss(S);sfxNO();flash('red');fb.innerHTML='❌ <b>'+quiz.q+'</b> = '+quiz.o[quiz.a]+'<br><small>这个词会再出现，直到你记住</small>';fb.className='fb bad';const[w]=dw.q.splice(dw.pos,1);dw.q.push(w);setTimeout(()=>showDailyQ(),1600)}
+}
+function dailyDone(){
+  const e=dw.cor*3;S.xp+=e;S.tq+=dw.q.length;S.tc+=dw.cor;ss(S);
+  document.getElementById('dp').textContent='🎉 今日完成';
+  document.getElementById('d-card').innerHTML='<div style="font-size:3rem">🎉</div><div style="font-size:1.2rem;font-weight:900;color:var(--gold)">今日单词全部掌握！</div><div style="color:var(--muted);margin-top:6px">共 '+dw.q.length+' 词 · 答对 '+dw.cor+' 次 · +'+e+' XP</div>';
+  document.getElementById('d-opts').style.display='none';
+  document.getElementById('d-nav').style.display='flex';
+  document.getElementById('d-prev').style.display='none';
+  document.getElementById('d-next').onclick=goHome;document.getElementById('d-next').textContent='🏠 回城';
+  document.getElementById('d-fb').textContent='';
+}
+function cycleGoal(){const g=[30,40,50];const i=g.indexOf(S.vGoal);S.vGoal=g[i>=0?(i+1)%g.length:0];ss(S);document.getElementById('dg').textContent='🎯 每日 '+S.vGoal+' 词';toast('每日目标改为 '+S.vGoal+' 词，明日生效')}
 
 // ==================== HOME ====================
 function rH(){
@@ -239,6 +302,7 @@ function rH(){
   document.getElementById('gi').innerHTML=[{t:'🧠 复习 '+rc+' 道题',d:rc===0,a:'startBattle()'},{t:'📖 语法课'+(nl?': '+nl.title:''),d:!nl,a:'startLesson()'},{t:'⚔️ 战斗(今日'+S.dd+'/3局)',d:S.dd>=3,a:'startBattle()'}].map((x,i)=>'<div class="gi" onclick="'+x.a+'"><span class="ch'+(x.d?' done':'')+'">'+(x.d?'✓':'')+'</span>'+x.t+'</div>').join('');
   document.getElementById('gr').textContent=S.dd>=3&&!S._cd?'全完成！+50💰':S.dd>=3?'✅':'全完成 +50💰';
   document.getElementById('bb').textContent=rc>0?'⚡ 快速战斗 (🧠'+rc+'待复习)':'⚡ 快速战斗 (5题)';
+  const dr=dailyRemain();document.getElementById('dwbtn').textContent=dr>0?'📖 今日单词 ('+dr+'词)':'📖 今日单词 ✓';
   document.getElementById('ts').style.display='none';document.getElementById('ts-toggle').textContent='🎯 自选练习 ▾';
   document.getElementById('ts').innerHTML=[{id:'sp',e:'🗣️',t:'口语'},{id:'v',e:'📖',t:'词汇('+VOCAB.length+')'},{id:'rd',e:'📰',t:'阅读'},{id:'czp',e:'🧩',t:'完形'},{id:'sc',e:'📝',t:'短文完成'},{id:'tr2',e:'🌐',t:'英译汉'},{id:'sen',e:'📐',t:'句型'},{id:'cl',e:'🔗',t:'从句'},{id:'ex',e:'📄',t:'真题'},{id:'ls',e:'🎧',t:'听力'}].map(t=>'<div class="tc'+(t.id==='ex'?' ex':'')+'" onclick="startBattle(\''+t.id+'\')"><span class="em">'+t.e+'</span>'+t.t+'</div>').join('');
 }
