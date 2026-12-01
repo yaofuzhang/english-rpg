@@ -163,7 +163,7 @@ function speak(t,r){
 }
 let _msReady=false;
 function initMeSpeak(){try{if(typeof meSpeak==='undefined')return;meSpeak.loadVoice('voices/en/en-us.json',function(ok){if(ok)_msReady=true;});}catch(e){}}
-function _speakFallback(c){if(_msReady&&typeof meSpeak!=='undefined'){try{meSpeak.speak(c,{voice:'en-us',speed:145,pitch:50,amplitude:130,wordgap:0});return;}catch(e){}}spkA(c);}
+function _speakFallback(c){const ws=(c||'').split(/\s+/).filter(w=>/[a-zA-Z]/.test(w));if(ws.length<=1){spkA(c);return;}if(_msReady&&typeof meSpeak!=='undefined'){try{meSpeak.speak(c,{voice:'en-us',speed:145,pitch:50,amplitude:130,wordgap:0});return;}catch(e){}}spkA(c);}
 function spkA(t){const ws=(t||'').split(/\s+/).filter(w=>/[a-zA-Z]/.test(w));if(ws.length>1){const as=ws.map(w=>{const a=new Audio();a.volume=1;a.preload='auto';a.src='https://dict.youdao.com/dictvoice?audio='+encodeURIComponent(w)+'&type=2';return a});let i=0;const nx=()=>{if(i>=as.length)return;const a=as[i++];a.onended=nx;a.onerror=nx;a.play().catch(nx)};nx();return}const srcs=['https://dict.youdao.com/dictvoice?audio='+encodeURIComponent(t)+'&type=2','https://fanyi.baidu.com/gettts?lan=en&text='+encodeURIComponent(t)+'&spd=3&source=web'];let i=0;const tp=()=>{if(i>=srcs.length)return;const a=new Audio();a.volume=1;a.src=srcs[i++];a.onerror=()=>tp();a.play().catch(()=>tp())};tp()}
 function sw(w){speak(w,0.7)}
 function spkB(){const e=document.getElementById('b-spk');if(e){e.style.background='var(--accent)';e.style.color='#fff';setTimeout(()=>{e.style.background='';e.style.color=''},1800)}const q=document.getElementById('qt')?.textContent||'';if(q)speak(q)}
