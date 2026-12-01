@@ -128,7 +128,7 @@ body{font-family:-apple-system,'Segoe UI',system-ui,sans-serif;background:var(--
 <script>
 // ==================== TTS (US English priority, female voice) ====================
 function toast(m,d){d=d||2000;const e=document.createElement('div');e.className='toast';e.textContent=m;document.body.appendChild(e);setTimeout(()=>{e.style.opacity='0';e.style.transition='opacity .5s';setTimeout(()=>e.remove(),500)},d)}
-let _voices=[];
+let _voices=[];let _isMobile=/Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent||'');
 function _loadVoices(){try{_voices=speechSynthesis.getVoices()||[]}catch(e){}}
 if('speechSynthesis'in window){_loadVoices();speechSynthesis.onvoiceschanged=_loadVoices}
 function _hasEnVoice(){try{return _voices.some(x=>/^en/i.test(x.lang||''))}catch(e){return false}}
@@ -138,15 +138,21 @@ function speak(t,r){
   const c=_cleanTxt(t);if(!c)return;
   if('speechSynthesis'in window){
     _loadVoices(); // iOS 首次点击时 voices 才加载完，必须每次刷新
-    // 关键：voices为空(手机首次点击、iOS未加载完)时也要尝试本地整句——系统会按 lang 自动选英文语音。
-    // 只有"语音列表已加载且明确无英文"(桌面只有中文语音)才走在线逐词，避免中文语音读英文的"屏蔽"感。
-    if(_hasEnVoice()||!_voices.length){
+    // 手机(安卓/iOS)：先尝试本地整句朗读——很多安卓TTS引擎能读英文但列表不显示英文语音，
+    // 不能一上来就判死。1.4秒内没开始出声(引擎不支持英文)再退回逐词，避免"屏蔽"卡死。
+    // 电脑：只有"已加载且无英文语音"时走逐词(桌面中文语音读英文会屏蔽)，不盲目尝试。
+    if(_hasEnVoice()||!_voices.length||_isMobile){
       try{
         speechSynthesis.cancel();
         const u=new SpeechSynthesisUtterance(c);
         const v=_pickVoice();if(v)u.voice=v;
         u.lang='en-US';u.rate=r||0.85;u.volume=1;
-        u.onerror=()=>{spkA(c)};
+        let started=false,fell=false,startT=0;
+        const fall=()=>{if(fell)return;fell=true;try{speechSynthesis.cancel()}catch(e){}spkA(c)};
+        u.onstart=()=>{started=true;startT=Date.now()};
+        u.onerror=()=>fall();
+        const guard=setTimeout(()=>{if(!started)fall()},1400);
+        u.onend=()=>{clearTimeout(guard);if(!fell&&started&&Date.now()-startT<180&&c.split(/\s+/).filter(w=>/[a-zA-Z]/.test(w)).length>3)fall()};
         speechSynthesis.speak(u);
         return;
       }catch(e){}
@@ -250,7 +256,7 @@ function startDaily(){
   dw={q,pos:0,cor:0,mode:nw.length>0?'learn':'test',learnPos:0,learnList:nw};
   ssr('daily-screen');
   document.getElementById('dg').textContent='🎯 每日 '+S.vGoal+' 词';
-  _loadVoices(); if(_noEnVoice()) toast('🔇 本设备无英文语音，例句只能逐词朗读。手机一般自带英文语音可整句；电脑请在系统设置里安装英文语音包，或改用 Edge 浏览器打开。',6500);
+  _loadVoices(); if(_noEnVoice()&&!_isMobile) toast('🔇 本设备无英文语音，例句只能逐词朗读。手机一般自带英文语音可整句；电脑请在系统设置里安装英文语音包，或改用 Edge 浏览器打开。',6500);
   if(dw.mode==='learn')showLearnCard();else showDailyQ();
 }
 function showLearnCard(){
@@ -260,7 +266,7 @@ function showLearnCard(){
   document.getElementById('dp').textContent='📖 认识 '+(dw.learnPos+1)+'/'+dw.learnList.length;
   let h='<div style="font-size:clamp(1.7rem,8vw,2.5rem);font-weight:900;color:var(--gold);line-height:1.3">'+w[0]+(ph?'<span class="phon" style="font-size:.5em">'+ph+'</span>':'')+'<button class="spk" onclick="sw(\''+w[0]+'\')" style="margin-left:10px;vertical-align:middle">🔊</button></div>';
   h+='<div style="font-size:clamp(1.05rem,4.8vw,1.3rem);font-weight:700;margin-top:8px;color:var(--text)">'+w[1]+'</div>';
-  if(w[2]){h+='<div style="margin-top:12px;padding:11px 13px;background:rgba(99,102,241,.08);border-left:3px solid var(--accent);border-radius:8px;text-align:left"><div style="color:var(--text);font-size:clamp(.95rem,3.9vw,1.12rem);line-height:1.85;font-weight:600">'+w[2]+'</div>'+(w[3]?'<div style="color:var(--gold);font-size:clamp(.84rem,3.4vw,.96rem);margin-top:7px;line-height:1.6">'+w[3]+'</div>':'')+'<button class="spk spk-sent" style="margin-top:9px">🔊 朗读整句</button>'+(_noEnVoice()?'<div style="color:var(--muted);font-size:.62em;margin-top:5px">（本机无英文语音，将逐词朗读）</div>':'')+'</div>';}
+  if(w[2]){h+='<div style="margin-top:12px;padding:11px 13px;background:rgba(99,102,241,.08);border-left:3px solid var(--accent);border-radius:8px;text-align:left"><div style="color:var(--text);font-size:clamp(.95rem,3.9vw,1.12rem);line-height:1.85;font-weight:600">'+w[2]+'</div>'+(w[3]?'<div style="color:var(--gold);font-size:clamp(.84rem,3.4vw,.96rem);margin-top:7px;line-height:1.6">'+w[3]+'</div>':'')+'<button class="spk spk-sent" style="margin-top:9px">🔊 朗读整句</button>'+(_noEnVoice()&&!_isMobile?'<div style="color:var(--muted);font-size:.62em;margin-top:5px">（本机无英文语音，将逐词朗读）</div>':'')+'</div>';}
   if(w[4])h+='<div style="color:var(--accent);font-size:clamp(.74rem,3.1vw,.84rem);margin-top:10px;text-align:left">💡 '+w[4]+'</div>';
   const _card=document.getElementById('d-card');_card.innerHTML=h;
   const _sb=_card.querySelector('.spk-sent');if(_sb)_sb.onclick=()=>speak(w[2]);
