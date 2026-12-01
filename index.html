@@ -125,6 +125,7 @@ body{font-family:-apple-system,'Segoe UI',system-ui,sans-serif;background:var(--
 <script src="data/readings.js"></script>
 <script src="data/banks.js"></script>
 <script src="data/phonetics.js"></script>
+<script src="data/mespeak/mespeak.js"></script>
 <script>
 // ==================== TTS (US English priority, female voice) ====================
 function toast(m,d){d=d||2000;const e=document.createElement('div');e.className='toast';e.textContent=m;document.body.appendChild(e);setTimeout(()=>{e.style.opacity='0';e.style.transition='opacity .5s';setTimeout(()=>e.remove(),500)},d)}
@@ -137,29 +138,32 @@ function _cleanTxt(t){return(typeof t==='string'?t.replace(/<[^>]*>/g,'').replac
 function speak(t,r){
   const c=_cleanTxt(t);if(!c)return;
   if('speechSynthesis'in window){
-    _loadVoices(); // iOS 首次点击时 voices 才加载完，必须每次刷新
-    // 手机(安卓/iOS)：先尝试本地整句朗读——很多安卓TTS引擎能读英文但列表不显示英文语音，
-    // 不能一上来就判死。1.4秒内没开始出声(引擎不支持英文)再退回逐词，避免"屏蔽"卡死。
-    // 电脑：只有"已加载且无英文语音"时走逐词(桌面中文语音读英文会屏蔽)，不盲目尝试。
-    if(_hasEnVoice()||!_voices.length||_isMobile){
+    _loadVoices();
+    // 是否尝试系统语音：有英文语音(用自然的)；或语音列表为空且是手机(如iOS首点未加载完)。
+    // 已知无英文语音(桌面/多数国产安卓只有中文语音)时直接走离线引擎整句，不再空等。
+    const trySystem = _hasEnVoice() || (_voices.length===0 && _isMobile);
+    if(trySystem){
       try{
         speechSynthesis.cancel();
         const u=new SpeechSynthesisUtterance(c);
         const v=_pickVoice();if(v)u.voice=v;
         u.lang='en-US';u.rate=r||0.85;u.volume=1;
         let started=false,fell=false,startT=0;
-        const fall=()=>{if(fell)return;fell=true;try{speechSynthesis.cancel()}catch(e){}spkA(c)};
+        const fall=()=>{if(fell)return;fell=true;try{speechSynthesis.cancel()}catch(e){}_speakFallback(c)};
         u.onstart=()=>{started=true;startT=Date.now()};
         u.onerror=()=>fall();
-        const guard=setTimeout(()=>{if(!started)fall()},1400);
+        const guard=setTimeout(()=>{if(!started)fall()},900);
         u.onend=()=>{clearTimeout(guard);if(!fell&&started&&Date.now()-startT<180&&c.split(/\s+/).filter(w=>/[a-zA-Z]/.test(w)).length>3)fall()};
         speechSynthesis.speak(u);
         return;
       }catch(e){}
     }
   }
-  spkA(c);
+  _speakFallback(c);
 }
+let _msReady=false;
+function initMeSpeak(){try{if(typeof meSpeak==='undefined')return;meSpeak.loadVoice('voices/en/en-us.json',function(ok){if(ok)_msReady=true;});}catch(e){}}
+function _speakFallback(c){if(_msReady&&typeof meSpeak!=='undefined'){try{meSpeak.speak(c,{voice:'en-us',speed:145,pitch:50,amplitude:130,wordgap:0});return;}catch(e){}}spkA(c);}
 function spkA(t){const ws=(t||'').split(/\s+/).filter(w=>/[a-zA-Z]/.test(w));if(ws.length>1){const as=ws.map(w=>{const a=new Audio();a.volume=1;a.preload='auto';a.src='https://dict.youdao.com/dictvoice?audio='+encodeURIComponent(w)+'&type=2';return a});let i=0;const nx=()=>{if(i>=as.length)return;const a=as[i++];a.onended=nx;a.onerror=nx;a.play().catch(nx)};nx();return}const srcs=['https://dict.youdao.com/dictvoice?audio='+encodeURIComponent(t)+'&type=2','https://fanyi.baidu.com/gettts?lan=en&text='+encodeURIComponent(t)+'&spd=3&source=web'];let i=0;const tp=()=>{if(i>=srcs.length)return;const a=new Audio();a.volume=1;a.src=srcs[i++];a.onerror=()=>tp();a.play().catch(()=>tp())};tp()}
 function sw(w){speak(w,0.7)}
 function spkB(){const e=document.getElementById('b-spk');if(e){e.style.background='var(--accent)';e.style.color='#fff';setTimeout(()=>{e.style.background='';e.style.color=''},1800)}const q=document.getElementById('qt')?.textContent||'';if(q)speak(q)}
@@ -397,6 +401,7 @@ function openCal(){const now=new Date(),y=now.getFullYear(),m=now.getMonth(),fir
 function resetGame(){if(confirm('重置所有存档？')){S=JSON.parse(JSON.stringify(D));ss(S);goHome()}}
 
 try{if(!_restore())rH()}catch(e){S.td=true;ss(S);try{rH()}catch(e2){document.getElementById('home-screen').innerHTML='<div style="padding:30px;text-align:center"><h3>⚠️ 加载异常</h3><button class="btn bp w" onclick="localStorage.clear();location.reload()">清除缓存刷新</button></div>'}}
+try{initMeSpeak()}catch(e){}
 if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script>
 </body>
