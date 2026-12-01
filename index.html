@@ -132,10 +132,11 @@ function _pickVoice(){const v=_voices;return v.find(x=>x.lang==='en-US'&&/female
 function _cleanTxt(t){return(typeof t==='string'?t.replace(/<[^>]*>/g,'').replace(/\[.*?\]/g,'').trim():String(t)).trim()}
 function speak(t,r){
   const c=_cleanTxt(t);if(!c)return;
-  // 关键修复：本机无英语语音时，直接用在线TTS（有道/百度），避免中文语音读英文导致"屏蔽"
   if('speechSynthesis'in window){
     _loadVoices(); // iOS 首次点击时 voices 才加载完，必须每次刷新
-    if(_hasEnVoice()){
+    // 关键：voices为空(手机首次点击、iOS未加载完)时也要尝试本地整句——系统会按 lang 自动选英文语音。
+    // 只有"语音列表已加载且明确无英文"(桌面只有中文语音)才走在线逐词，避免中文语音读英文的"屏蔽"感。
+    if(_hasEnVoice()||!_voices.length){
       try{
         speechSynthesis.cancel();
         const u=new SpeechSynthesisUtterance(c);
@@ -149,7 +150,7 @@ function speak(t,r){
   }
   spkA(c);
 }
-function spkA(t){const ws=(t||'').split(/\s+/).filter(w=>/[a-zA-Z]/.test(w));if(ws.length>1){let i=0;const nx=()=>{if(i>=ws.length)return;const a=new Audio();a.volume=1;a.src='https://dict.youdao.com/dictvoice?audio='+encodeURIComponent(ws[i++])+'&type=2';a.onended=nx;a.onerror=nx;a.play().catch(nx)};nx();return}const srcs=['https://dict.youdao.com/dictvoice?audio='+encodeURIComponent(t)+'&type=2','https://fanyi.baidu.com/gettts?lan=en&text='+encodeURIComponent(t)+'&spd=3&source=web'];let i=0;const tp=()=>{if(i>=srcs.length)return;const a=new Audio();a.volume=1;a.src=srcs[i++];a.onerror=()=>tp();a.play().catch(()=>tp())};tp()}
+function spkA(t){const ws=(t||'').split(/\s+/).filter(w=>/[a-zA-Z]/.test(w));if(ws.length>1){const as=ws.map(w=>{const a=new Audio();a.volume=1;a.preload='auto';a.src='https://dict.youdao.com/dictvoice?audio='+encodeURIComponent(w)+'&type=2';return a});let i=0;const nx=()=>{if(i>=as.length)return;const a=as[i++];a.onended=nx;a.onerror=nx;a.play().catch(nx)};nx();return}const srcs=['https://dict.youdao.com/dictvoice?audio='+encodeURIComponent(t)+'&type=2','https://fanyi.baidu.com/gettts?lan=en&text='+encodeURIComponent(t)+'&spd=3&source=web'];let i=0;const tp=()=>{if(i>=srcs.length)return;const a=new Audio();a.volume=1;a.src=srcs[i++];a.onerror=()=>tp();a.play().catch(()=>tp())};tp()}
 function sw(w){speak(w,0.7)}
 function spkB(){const e=document.getElementById('b-spk');if(e){e.style.background='var(--accent)';e.style.color='#fff';setTimeout(()=>{e.style.background='';e.style.color=''},1800)}const q=document.getElementById('qt')?.textContent||'';if(q)speak(q)}
 
